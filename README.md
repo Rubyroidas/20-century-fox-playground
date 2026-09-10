@@ -52,6 +52,10 @@ The string array is ordered top to bottom. The editor supports 1–5 lines and u
 
 Increment `replay` to restart. Optional `onProgress` receives 0–1. After the intro, drag to orbit and scroll to zoom. Pause stops both the camera and searchlights. Reduced-motion preferences disable autoplay.
 
+## Export as video
+
+The "Export as video" button in the editor renders the 12-second intro frame by frame in a hidden scene at the chosen quality (480p, 720p or 1080p) and encodes it in the browser with ffmpeg.wasm (`@ffmpeg/ffmpeg`, single-threaded core, so no cross-origin isolation headers are needed). The result downloads as `monument-intro.mp4` (H.264, 30 fps). Expect well under a minute at 720p and a few minutes at 1080p; the ~30 MB ffmpeg core is fetched only on first export.
+
 ## Font
 
 All supported characters use Noto Sans Bold. Its complete character map is baked into `src/lib/monument-font.json`, with one consistent set of proportions. No runtime font downloads are needed. See `public/FONT-LICENSE.txt` for the SIL Open Font License.

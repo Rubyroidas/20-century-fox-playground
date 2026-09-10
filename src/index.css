@@ -444,32 +444,66 @@ h3 {
 .final-section {
     border-bottom: 0;
 }
-.replay-button {
+.export-button {
+    position: relative;
+    overflow: hidden;
     background: #e7b79e;
     color: #2c2722;
     width: 100%;
     height: 41px;
-    margin-top: 19px;
+    margin-top: 8px;
     border-radius: 3px;
     font-size: 12px;
     justify-content: flex-start;
     gap: 10px;
     padding: 0 13px;
 }
-.replay-button > span {
+.export-button > span {
     margin-left: auto;
-    font-size: 18px;
-}
-.copy-button {
-    width: 100%;
-    justify-content: space-between;
-    padding: 0 2px;
-    font-size: 9px;
-    color: #93958b;
-    margin-top: 8px;
-}
-.copy-button > span {
     font-family: monospace;
+    font-size: 11px;
+}
+.export-button::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: calc(var(--export-progress, 0) * 100%);
+    background: #e7b79e;
+    transition: width 0.2s linear;
+}
+.export-stage {
+    position: fixed;
+    top: 0;
+    left: -200vw;
+    pointer-events: none;
+}
+.quality-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 19px;
+}
+.quality-option {
+    padding: 6px 4px;
+    border: 1px solid #3a3b38;
+    border-radius: 4px;
+    background: transparent;
+    color: #a6a69c;
+    font-size: 9px;
+    font-family: monospace;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+}
+.quality-option:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+.quality-option.selected {
+    border-color: #dcb39e;
+    color: #eaded2;
+    background: #36302b;
 }
 .editor-footnote {
     text-align: center;
@@ -580,6 +614,37 @@ footer > span:last-child {
     }
     .editor-section {
         padding: 20px;
+    }
+    .export-button {
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        justify-content: space-between;
+        padding: 0 2px;
+        font-size: 9px;
+        color: #93958b;
+        margin-top: 4px;
+    }
+    .export-button > span {
+        font-family: monospace;
+    }
+    .export-button::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 2px;
+        width: calc(var(--export-progress, 0) * 100%);
+        background: #e7b79e;
+        transition: width 0.2s linear;
+    }
+    .export-stage {
+        position: fixed;
+        top: 0;
+        left: -200vw;
+        width: 1280px;
+        height: 720px;
+        pointer-events: none;
     }
     .editor-footnote {
         grid-column: 1/-1;

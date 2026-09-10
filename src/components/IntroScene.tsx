@@ -5,6 +5,10 @@ import * as THREE from 'three';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import { monumentFont as font, prepareMonumentText } from '@/lib/monument-font';
 export type Palette = 'rose' | 'gold' | 'midnight';
+export type FrameDriver = {
+    renderAt: (seconds: number) => void;
+    canvas: HTMLCanvasElement;
+};
 export type IntroProps = {
     lines: string[];
     palette?: Palette;
@@ -12,6 +16,9 @@ export type IntroProps = {
     replay?: number;
     searchlights?: boolean;
     onProgress?: (value: number) => void;
+    /** Disable the frame loop; frames are rendered only through the FrameDriver. */
+    manual?: boolean;
+    onFrameDriver?: (driver: FrameDriver | null) => void;
 };
 const COLORS = {
     rose: {
@@ -311,8 +318,9 @@ function World({
     replay = 0,
     searchlights = true,
     onProgress,
+    onFrameDriver,
 }: IntroProps) {
-    const { camera, size } = useThree();
+    const { camera, size, gl, advance } = useThree();
     const time = useRef(0);
     const elapsed = useRef(0);
     const report = useRef(-1);
@@ -324,6 +332,18 @@ function World({
         report.current = -1;
         onProgress?.(0);
     }, [replay, onProgress]);
+    useEffect(() => {
+        if (!onFrameDriver) return;
+        onFrameDriver({
+            canvas: gl.domElement,
+            renderAt(seconds) {
+                elapsed.current = seconds;
+                time.current = seconds;
+                advance(seconds, true);
+            },
+        });
+        return () => onFrameDriver(null);
+    }, [onFrameDriver, gl, advance]);
     useFrame((_, delta) => {
         if (playing) {
             time.current += Math.min(delta, 0.05);
@@ -453,19 +473,24 @@ class SceneBoundary extends Component<
         );
     }
 }
-export default function IntroScene(props: IntroProps) {
+export default function IntroScene({ manual = false, ...props }: IntroProps) {
     return (
         <SceneBoundary>
             <Canvas
                 shadows
-                dpr={[1, 1.75]}
+                frameloop={manual ? 'never' : 'always'}
+                dpr={manual ? 1 : [1, 1.75]}
                 camera={{
                     position: [10.5, 8.2, 21],
                     fov: 38,
                     near: 0.1,
                     far: 250,
                 }}
-                gl={{ antialias: true, alpha: false }}
+                gl={{
+                    antialias: true,
+                    alpha: false,
+                    preserveDrawingBuffer: manual,
+                }}
                 fallback={
                     <div className="loading">
                         This experience needs WebGL enabled.

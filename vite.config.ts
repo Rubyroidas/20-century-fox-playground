@@ -5,6 +5,9 @@ import tailwindcss from '@tailwindcss/postcss';
 
 export default defineConfig({
     plugins: [react()],
+    optimizeDeps: {
+        exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util'],
+    },
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./src', import.meta.url)),

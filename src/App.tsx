@@ -1,6 +1,7 @@
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
     Clapperboard,
+    Film,
     RotateCcw,
     Play,
     Pause,
@@ -12,9 +13,27 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import type { Palette } from '@/components/IntroScene';
+import type { FrameDriver, Palette } from '@/components/IntroScene';
 const IntroScene = lazy(() => import('@/components/IntroScene'));
 const INITIAL_LINES = ['20th', 'CENTURY', 'FOX'];
+const EXPORT_FPS = 30;
+const EXPORT_FRAMES = EXPORT_FPS * 12;
+const QUALITIES = {
+    '480p': { width: 854, height: 480 },
+    '720p': { width: 1280, height: 720 },
+    '1080p': { width: 1920, height: 1080 },
+} as const;
+type Quality = keyof typeof QUALITIES;
+type ExportJob = {
+    id: number;
+    phase: 'rendering' | 'encoding';
+    lines: string[];
+    palette: Palette;
+    searchlights: boolean;
+    quality: Quality;
+    done: number;
+    percent: number;
+};
 export default function App() {
     const [lines, setLines] = useState(INITIAL_LINES);
     const [palette, setPalette] = useState<Palette>('rose');
@@ -24,25 +43,73 @@ export default function App() {
     const [replay, setReplay] = useState(0);
     const [progress, setProgress] = useState(0);
     const [lights, setLights] = useState(true);
-    const [copied, setCopied] = useState(false);
     const [message, setMessage] = useState('');
+    const [quality, setQuality] = useState<Quality>('720p');
+    const [job, setJob] = useState<ExportJob | null>(null);
+    const [driver, setDriver] = useState<FrameDriver | null>(null);
     const stage = useRef<HTMLDivElement>(null);
+    const exporting = job !== null;
+    const jobId = job?.id;
+    useEffect(() => {
+        if (!driver || jobId === undefined) return;
+        let cancelled = false;
+        void (async () => {
+            try {
+                const { canvasToBlob, encodeFrames, downloadBlob } =
+                    await import('@/lib/video-export');
+                const frames: Blob[] = [];
+                driver.renderAt(0);
+                for (let i = 0; i < EXPORT_FRAMES && !cancelled; i++) {
+                    driver.renderAt(i / EXPORT_FPS);
+                    frames.push(await canvasToBlob(driver.canvas));
+                    setJob((j) => j && { ...j, done: i + 1 });
+                }
+                if (cancelled) return;
+                setJob((j) => j && { ...j, phase: 'encoding', percent: 0 });
+                const video = await encodeFrames(frames, EXPORT_FPS, (p) =>
+                    setJob((j) => j && { ...j, percent: p }),
+                );
+                downloadBlob(video, 'monument-intro.mp4');
+                setMessage('Video exported as monument-intro.mp4');
+            } catch (error) {
+                setMessage(
+                    'Video export failed: ' +
+                        (error instanceof Error
+                            ? error.message
+                            : String(error)),
+                );
+            } finally {
+                if (!cancelled) setJob(null);
+            }
+        })();
+        return () => {
+            cancelled = true;
+        };
+    }, [driver, jobId]);
+    const startExport = () => {
+        if (exporting) return;
+        if (typeof WebAssembly === 'undefined') {
+            setMessage(
+                'Video export needs WebAssembly, which this browser lacks.',
+            );
+            return;
+        }
+        setMessage('');
+        setJob({
+            id: Date.now(),
+            phase: 'rendering',
+            lines,
+            palette,
+            searchlights: lights,
+            quality,
+            done: 0,
+            percent: 0,
+        });
+    };
     const restart = () => {
         setReplay((n) => n + 1);
         setPlaying(true);
     };
-    async function copyLines() {
-        try {
-            await navigator.clipboard.writeText(JSON.stringify(lines, null, 2));
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        } catch {
-            setMessage(
-                'Clipboard unavailable. Your text array: ' +
-                    JSON.stringify(lines),
-            );
-        }
-    }
     return (
         <main>
             <header className="app-header">
@@ -286,19 +353,44 @@ export default function App() {
                             <span>03</span>
                             <h3>Action.</h3>
                         </div>
-                        <Button className="replay-button" onClick={restart}>
-                            <Play size={15} fill="currentColor" /> Replay the
-                            intro <span>↗</span>
-                        </Button>
-                        <Button
-                            className="copy-button"
-                            variant="ghost"
-                            onClick={copyLines}
+                        <div
+                            className="quality-options"
+                            aria-label="Video quality"
                         >
-                            {copied
-                                ? 'Text array copied'
-                                : 'Copy text as a string array'}
-                            <span>{'{ }'}</span>
+                            {(Object.keys(QUALITIES) as Quality[]).map((q) => (
+                                <button
+                                    key={q}
+                                    type="button"
+                                    aria-pressed={quality === q}
+                                    className={`quality-option ${quality === q ? 'selected' : ''}`}
+                                    disabled={exporting}
+                                    onClick={() => setQuality(q)}
+                                >
+                                    {q}
+                                </button>
+                            ))}
+                        </div>
+                        <Button
+                            className="export-button"
+                            disabled={exporting}
+                            onClick={startExport}
+                            style={
+                                {
+                                    '--export-progress': !job
+                                        ? 0
+                                        : job.phase === 'rendering'
+                                          ? (job.done / EXPORT_FRAMES) * 0.5
+                                          : 0.5 + job.percent * 0.5,
+                                } as React.CSSProperties
+                            }
+                        >
+                            <Film size={15} />
+                            {!job
+                                ? 'Export as video'
+                                : job.phase === 'rendering'
+                                  ? `Rendering frame ${job.done} / ${EXPORT_FRAMES}`
+                                  : `Encoding ${Math.round(job.percent * 100)}%`}
+                            <span>MP4 {job?.quality ?? quality}</span>
                         </Button>
                         {message && (
                             <output className="message">{message}</output>
@@ -309,6 +401,27 @@ export default function App() {
                     </div>
                 </aside>
             </section>
+            {job && (
+                <div
+                    className="export-stage"
+                    aria-hidden
+                    style={{
+                        width: QUALITIES[job.quality].width,
+                        height: QUALITIES[job.quality].height,
+                    }}
+                >
+                    <Suspense fallback={null}>
+                        <IntroScene
+                            lines={job.lines}
+                            palette={job.palette}
+                            searchlights={job.searchlights}
+                            playing={false}
+                            manual
+                            onFrameDriver={setDriver}
+                        />
+                    </Suspense>
+                </div>
+            )}
             <footer>
                 <span>
                     MONUMENT STUDIO <span className="footer-cross">✳</span> AN
