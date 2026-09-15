@@ -400,6 +400,36 @@ h3 {
 .swatch.midnight {
     background: linear-gradient(145deg, #121a3c, #47527a 70%, #a3b6d1);
 }
+.swatch.crimson {
+    background: linear-gradient(145deg, #2a0410, #96132c 60%, #eab3ac);
+}
+.swatch.vampire {
+    background: linear-gradient(145deg, #0b0610, #5a1020 60%, #d9d2d8);
+}
+.swatch.mask {
+    background: linear-gradient(
+        145deg,
+        #1d1140,
+        #8f4fb5 45%,
+        #2f9e52 72%,
+        #f6e05e
+    );
+}
+.swatch.upsidedown {
+    background: linear-gradient(145deg, #050507, #2a0604 55%, #e34234);
+}
+.swatch.skynet {
+    background: linear-gradient(145deg, #05070a, #5a1410 55%, #c3cbd2);
+}
+.swatch.hogwarts {
+    background: linear-gradient(145deg, #0d1430, #6e1220 60%, #e6cf9a);
+}
+.swatch.middleearth {
+    background: linear-gradient(145deg, #2c3a4a, #5c6b3e 55%, #dcd3b4);
+}
+.swatch.galaxy {
+    background: linear-gradient(145deg, #01020a, #0a1030 55%, #f5d033);
+}
 .toggle-row {
     display: flex;
     align-items: center;

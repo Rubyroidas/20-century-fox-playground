@@ -16,6 +16,19 @@ import { Input } from '@/components/ui/input';
 import type { FrameDriver, Palette } from '@/components/IntroScene';
 const IntroScene = lazy(() => import('@/components/IntroScene'));
 const INITIAL_LINES = ['20th', 'CENTURY', 'FOX'];
+const PALETTE_LABELS: Record<Palette, string> = {
+    rose: 'Rose dusk',
+    gold: 'Golden hour',
+    midnight: 'Midnight',
+    crimson: 'Crimson',
+    vampire: 'Vampire',
+    mask: 'The Mask',
+    upsidedown: 'Upside Down',
+    skynet: 'Skynet',
+    hogwarts: 'Hogwarts',
+    middleearth: 'Middle-earth',
+    galaxy: 'A galaxy far away',
+};
 const EXPORT_FPS = 30;
 const EXPORT_FRAMES = EXPORT_FPS * 12;
 const QUALITIES = {
@@ -313,25 +326,22 @@ export default function App() {
                         </div>
                         <p>Set the mood for your opening shot.</p>
                         <div className="palette-options">
-                            {(['rose', 'gold', 'midnight'] as const).map(
-                                (value) => (
-                                    <button
-                                        key={value}
-                                        className={`palette-option ${palette === value ? 'selected' : ''}`}
-                                        onClick={() => setPalette(value)}
-                                        aria-pressed={palette === value}
-                                    >
-                                        <span className={`swatch ${value}`} />
-                                        <span>
-                                            {value === 'rose'
-                                                ? 'Rose dusk'
-                                                : value === 'gold'
-                                                  ? 'Golden hour'
-                                                  : 'Midnight'}
-                                        </span>
-                                    </button>
-                                ),
-                            )}
+                            {(
+                                Object.entries(PALETTE_LABELS) as [
+                                    Palette,
+                                    string,
+                                ][]
+                            ).map(([value, label]) => (
+                                <button
+                                    key={value}
+                                    className={`palette-option ${palette === value ? 'selected' : ''}`}
+                                    onClick={() => setPalette(value)}
+                                    aria-pressed={palette === value}
+                                >
+                                    <span className={`swatch ${value}`} />
+                                    <span>{label}</span>
+                                </button>
+                            ))}
                         </div>
                         <label className="toggle-row" htmlFor="searchlights">
                             <span>

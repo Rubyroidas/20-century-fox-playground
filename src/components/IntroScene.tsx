@@ -4,7 +4,7 @@ import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import { monumentFont as font, prepareMonumentText } from '@/lib/monument-font';
-export type Palette = 'rose' | 'gold' | 'midnight';
+export type Palette = keyof typeof COLORS;
 export type FrameDriver = {
     renderAt: (seconds: number) => void;
     canvas: HTMLCanvasElement;
@@ -44,6 +44,70 @@ const COLORS = {
         horizon: '#3e4676',
         light: '#dce8ff',
         ground: '#141c38',
+    },
+    crimson: {
+        stone: '#eab3ac',
+        side: '#8c1026',
+        sky: '#2a0410',
+        horizon: '#96132c',
+        light: '#ffd0c4',
+        ground: '#3a0a12',
+    },
+    vampire: {
+        stone: '#d9d2d8',
+        side: '#5a1020',
+        sky: '#0b0610',
+        horizon: '#3a0f1e',
+        light: '#e8d9e6',
+        ground: '#150a14',
+    },
+    mask: {
+        stone: '#f6e05e',
+        side: '#2f9e52',
+        sky: '#1d1140',
+        horizon: '#8f4fb5',
+        light: '#fff6b0',
+        ground: '#221338',
+    },
+    upsidedown: {
+        stone: '#e34234',
+        side: '#7a1208',
+        sky: '#050507',
+        horizon: '#2a0604',
+        light: '#ff6a4d',
+        ground: '#0b0a0c',
+    },
+    skynet: {
+        stone: '#c3cbd2',
+        side: '#4a5560',
+        sky: '#05070a',
+        horizon: '#5a1410',
+        light: '#ff3b2f',
+        ground: '#0d1014',
+    },
+    hogwarts: {
+        stone: '#e6cf9a',
+        side: '#6e1220',
+        sky: '#0d1430',
+        horizon: '#2f2a55',
+        light: '#ffe1a8',
+        ground: '#1a1526',
+    },
+    middleearth: {
+        stone: '#dcd3b4',
+        side: '#5c6b3e',
+        sky: '#2c3a4a',
+        horizon: '#b5a171',
+        light: '#fff2cf',
+        ground: '#2b3327',
+    },
+    galaxy: {
+        stone: '#f5d033',
+        side: '#8a6a10',
+        sky: '#01020a',
+        horizon: '#0a1030',
+        light: '#ffe97a',
+        ground: '#05060f',
     },
 };
 type Colors = typeof COLORS.rose;
@@ -378,7 +442,7 @@ function World({
         <>
             <Sky colors={colors} />
             <fog attach="fog" args={[colors.ground, 45, 110]} />
-            <ambientLight intensity={0.8} color="#eac3dd" />
+            <ambientLight intensity={0.8} color={colors.horizon} />
             <hemisphereLight args={[colors.light, colors.side, 1.1]} />
             <directionalLight
                 position={[-12, 16, 15]}
@@ -395,7 +459,7 @@ function World({
             <directionalLight
                 position={[8, 7, -12]}
                 intensity={1.3}
-                color="#abbcff"
+                color={colors.horizon}
             />
             <Monument lines={lines.length ? lines : ['']} colors={colors} />
             <mesh
