@@ -127,6 +127,13 @@ function Block({
         </mesh>
     );
 }
+const PLATEAU_DEPTH = 5.8;
+const PLATEAU_Z = -0.55;
+const LETTER_FRONT = 2;
+const LETTER_Z_SCALE = 3;
+// Letters run from their front face all the way to the back edge of the plateau.
+const LETTER_DEPTH =
+    (LETTER_FRONT - (PLATEAU_Z - PLATEAU_DEPTH / 2)) / LETTER_Z_SCALE;
 function Lettering({
     text,
     y,
@@ -147,7 +154,7 @@ function Lettering({
         const geo = new TextGeometry(safeText || ' ', {
             font,
             size: 1,
-            depth: 0.48,
+            depth: LETTER_DEPTH,
             curveSegments: 8,
             bevelEnabled: true,
             bevelThickness: 0.012,
@@ -159,21 +166,21 @@ function Lettering({
         if (!b.isEmpty()) {
             const w = b.max.x - b.min.x;
             const h = b.max.y - b.min.y;
-            geo.translate(-(b.max.x + b.min.x) / 2, -b.min.y, -0.48);
+            geo.translate(-(b.max.x + b.min.x) / 2, -b.min.y, -LETTER_DEPTH);
             geo.scale(
                 Math.min(
                     width / Math.max(w, 0.01),
                     (height / Math.max(h, 0.01)) * 1.35,
                 ),
                 height / Math.max(h, 0.01),
-                3,
+                LETTER_Z_SCALE,
             );
         }
         return geo;
     }, [text, height, width]);
     useEffect(() => () => geometry.dispose(), [geometry]);
     return (
-        <mesh geometry={geometry} position={[x, y, 2]} castShadow receiveShadow>
+        <mesh geometry={geometry} position={[x, y, LETTER_FRONT]} castShadow receiveShadow>
             <meshStandardMaterial
                 attach="material-0"
                 color={colors.stone}
@@ -221,8 +228,8 @@ function Monument({ lines, colors }: { lines: string[]; colors: Colors }) {
                 return (
                     <group key={i}>
                         <Block
-                            position={[0, y - 0.12, -0.55]}
-                            size={[9.7, 0.22, 5.8]}
+                            position={[0, y - 0.12, PLATEAU_Z]}
+                            size={[9.7, 0.22, PLATEAU_DEPTH]}
                             color={colors.stone}
                         />
                         {i === 0 && /^\d+(st|nd|rd|th)$/i.test(line) ? (
